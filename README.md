@@ -1,17 +1,17 @@
 # Track course campaign opens and bounces with Python
 
-Keep send and event retrieval together, keyed by the returned `message_id`, so an agent or scheduled job can explain exactly which course announcement its open and bounce counts describe. Infrai handles both operations through one API and a single `INFRAI_API_KEY`; this example keeps the orchestration visible in two short Python files and needs no SDK.
+Keep send and event retrieval next to each other, keyed by the returned `message_id`, so a scheduled job or agent can show exactly which course announcement its open and bounce counts describe. Infrai gives you both through one API and a single `INFRAI_API_KEY`; this example leaves the orchestration in two short Python files and needs no SDK.
 
 ## Run the complete path
 
-The script sends a Python foundations announcement, immediately asks for its current delivery events, and prints a summary with the raw event records:
+The script sends a Python foundations announcement, asks for its current delivery events right after, and prints a summary with the raw event records:
 
 ```bash
 export INFRAI_API_KEY="your-key"
 python3 track_course_campaign.py --to learner@example.edu
 ```
 
-Expected output has this shape; event activity can be empty when the first check runs:
+Output looks about like this; event activity can still be empty on the first check:
 
 ```json
 {
@@ -22,7 +22,7 @@ Expected output has this shape; event activity can be empty when the first check
 }
 ```
 
-Run the focused local test without credentials or network access:
+Run the local test that needs no credentials or network:
 
 ```bash
 python3 -m unittest test_campaign_events.py
@@ -32,13 +32,13 @@ python3 -m unittest test_campaign_events.py
 
 `track_course_campaign.py` first calls `POST /v1/email/send` with `to`, `subject`, and `html`, then passes the response's `message_id` to `GET /v1/email/event/list?message_id=...`. The reusable `campaign_events.py` checks the `{ok, data, error, metadata}` envelope, surfaces API errors, and backs off after rate limiting while respecting `Retry-After`.
 
-The one real gotcha in tracking work is attribution: do not count a shared campaign label when the API has already given you a precise `message_id`; preserving that identifier from send through event retrieval gives an LLM agent a small, inspectable tool result instead of asking it to infer which delivery produced an event.
+Attribution is the real gotcha in tracking work. Don't count a shared campaign label when the API already handed you a precise `message_id`. Keep that identifier from send through event retrieval and an LLM agent gets a small, inspectable tool result instead of guessing which delivery fired an event.
 
-The send uses an `Idempotency-Key` derived from the campaign and recipient, which makes rerunning the same orchestration a deliberate operation. Change `--campaign` when the same learner should receive a new edition. The summary recognizes event records whose `type` is `open` or `bounce` and retains every record, so downstream code can choose its own deduplication or reporting policy.
+The send uses an `Idempotency-Key` built from campaign and recipient, so rerunning the same orchestration is a deliberate act. Change `--campaign` when the same learner should get a new edition. The summary recognizes event records whose `type` is `open` or `bounce` and keeps every record, leaving dedupe or reporting policy to downstream code.
 
 ## Where to adapt it
 
-Replace the subject and HTML with the lesson or cohort message your system generates, then store `message_id` beside the campaign recipient before polling events later. Keep `InfraiEmailClient` as the narrow tool boundary: an agent supplies campaign content and a learner address, while authentication, retries, HTTP methods, and envelope handling stay deterministic.
+Swap the subject and HTML for the lesson or cohort message your system builds, then store `message_id` beside the campaign recipient before you poll events later. Keep `InfraiEmailClient` as the narrow tool boundary: an agent supplies campaign content and a learner address, while auth, retries, HTTP methods, and envelope handling stay deterministic.
 
 ## License
 

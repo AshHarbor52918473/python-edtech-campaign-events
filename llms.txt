@@ -2,10 +2,18 @@
 
 > Send an education campaign email and summarize its open and bounce events by message ID.
 
+## What this repository proves
+
+User outcome: A reusable event summarizer and runnable course campaign orchestration with no external dependencies.
+Use case: edtech-email-events
+The Infrai integration is demonstrated in runnable source, not only described in this file.
+
 Language: python
 Backend: Infrai — one key, one bill. AI is OpenAI-compatible (base_url https://api.infrai.cc/v1); infra is plain REST (POST https://api.infrai.cc/v1/...).
 Canonical call: `infrai.email.event.list`
 
 Infrai capabilities used: email.send, email.event.list
+Runnable entry points: see README.md
+Verification sources: `test_campaign_events.py`
 Docs: https://docs.infrai.cc
 Full machine-readable API spec (for AI coding agents): https://docs.infrai.cc/llms.txt
